@@ -24,9 +24,9 @@ initInfiniteScroll(); // every list on the page, those rendered later too
 ### Without a build step
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/infinite-scroll@1.0.0/index.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/infinite-scroll@1.1.0/index.css" />
 <script type="module">
-    import { initInfiniteScroll } from "https://cdn.jsdelivr.net/npm/@plusguard/infinite-scroll@1.0.0/dist/index.js";
+    import { initInfiniteScroll } from "https://cdn.jsdelivr.net/npm/@plusguard/infinite-scroll@1.1.0/dist/index.js";
     initInfiniteScroll();
 </script>
 ```
