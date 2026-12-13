@@ -14,6 +14,7 @@
  *       <nav data-pg-infinite-scroll-pages>
  *           <a href="?page=1">1</a> <a href="?page=2">2</a> <a href="?page=3" aria-current="page">3</a> …
  *       </nav>
+ *       <p data-pg-infinite-scroll-count>You've seen 24 of 30</p>
  *       <a href="?page=4" data-pg-infinite-scroll-next>Show more</a>
  *       <p data-pg-infinite-scroll-end>That's all of them.</p>
  *   </div>
@@ -30,6 +31,10 @@
  *   data-pg-infinite-scroll-pages   the numbered pages: put away (CSS) but
  *                                   for "pages" — still in the HTML
  *   data-pg-infinite-scroll-end     shown once there is no next page
+ *   data-pg-infinite-scroll-count   "24 of 30", as the server draws it on
+ *                                   each page: when the next page comes,
+ *                                   its contents (and value / max, for a
+ *                                   <progress>) become that page's
  *   data-pg-infinite-scroll-limit   "auto": after this many pages by itself,
  *                                   the button again — the footer reachable
  *   data-pg-infinite-scroll-margin  "auto": how near the end of the list the
@@ -77,6 +82,7 @@ const PREV = "data-pg-infinite-scroll-prev";
 const LIMIT = "data-pg-infinite-scroll-limit";
 const MARGIN = "data-pg-infinite-scroll-margin";
 const PAGE = "data-pg-infinite-scroll-page";
+const COUNT = "data-pg-infinite-scroll-count";
 const READY = "data-pg-infinite-scroll-ready";
 const LOADING = "data-pg-infinite-scroll-loading";
 const DONE = "data-pg-infinite-scroll-done";
@@ -319,6 +325,26 @@ async function load(l, direction, how = {}) {
             link.setAttribute("href", abs(href, url));
         else
             link.hidden = true;
+        // The count — "24 of 30" — as the page that came draws it: the
+        // numbers are the server's, never the script's. The one before
+        // changes nothing: the last card is still the last.
+        if (direction === "next") {
+            const counts = (r, of) => [...r.querySelectorAll(`[${COUNT}]`)].filter((c) => c.closest(`[${ROOT}]`) === of);
+            const fresh = counts(there, there);
+            counts(root, root).forEach((count, i) => {
+                const from = fresh[i];
+                if (!from)
+                    return;
+                const copy = document.importNode(from, true);
+                rebase(copy, url);
+                count.replaceChildren(...copy.childNodes);
+                for (const name of ["value", "max"]) {
+                    const v = from.getAttribute(name);
+                    if (v !== null)
+                        count.setAttribute(name, v);
+                }
+            });
+        }
         if (doc.title)
             l.titles.set(url, doc.title);
         finish();

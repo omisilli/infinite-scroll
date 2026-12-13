@@ -147,6 +147,8 @@ twice, and the page isn't left.
         <a href="?page=4">›</a>
     </nav>
 
+    <p data-pg-infinite-scroll-count>You've seen 24 of 30</p>
+
     <!-- on a page before the last -->
     <a href="?page=4" data-pg-infinite-scroll-next>Show more</a>
     <p data-pg-infinite-scroll-end>That's all of them.</p>
@@ -195,6 +197,27 @@ Big shops do it this way: ASOS's dresses opened at page 3 —
 — have "Load previous" above the products and "Load more" below, both
 real links to page 2 and page 4, and the page's canonical is page 3
 itself. The example shows it ([`media/asos-load-previous.jpg`](examples/static/media/asos-load-previous.jpg)).
+
+### How far down the list
+
+"You've seen 24 of 30" — ASOS's "You've viewed 216 of 14,269 products",
+with its bar. The server draws it on each page: how far down the list that
+page reaches (page 3 of 8 a page: 24). When the next page comes, the
+count's contents become that page's — `value` and `max` too, if the count
+is a `<progress>` — so the numbers are always the server's, never worked
+out by the script: a list that changed since is told as it is now. The page
+before changes nothing; the last card is still the last. In React, where
+React brings the pages, React draws the count.
+
+```html
+<p data-pg-infinite-scroll-count aria-live="polite">
+    You've seen 24 of 30
+    <progress value="24" max="30" aria-hidden="true"></progress>
+</p>
+```
+
+`aria-live="polite"` reads the new count out once the page is in. More than
+one count (above and below the list) — each takes the one in its place.
 
 ### The address
 
@@ -247,6 +270,7 @@ placed like the rest. Give the pictures their box's shape
 | `data-pg-infinite-scroll-prev` | an `<a href>` | the page before, on a page past the first |
 | `data-pg-infinite-scroll-pages` | the numbers | shown only on `pages` |
 | `data-pg-infinite-scroll-end` | anything | shown once there's no next page |
+| `data-pg-infinite-scroll-count` | anything | "24 of 30", drawn by the server; becomes the next page's |
 | `data-pg-infinite-scroll-limit` | the whole | `auto`: pages by itself before the button |
 | `data-pg-infinite-scroll-margin` | the whole | `auto`: how near (`600px`) |
 | `data-pg-infinite-scroll-page` | a card | its page's address — written on the cards the script brings |
@@ -347,7 +371,7 @@ choices are kept in the browser. Every page is a file of its own
 (`index.html`, `page-2.html` …) — what a server would draw at `?page=2`;
 open `page-3.html` by its link. A box shows the address and the title as
 they go, and can show the numbers kept in the HTML; each page's first card
-is labelled. A product opens its own page; back returns to the card. The
+is labelled; "You've seen 24 of 30" and its bar sit above "Show more". A product opens its own page; back returns to the card. The
 pages are written by [`pages.mjs`](examples/static/pages.mjs) — edit it,
 then `node pages.mjs`. Open them from a local server: from `file://` a
 page can't ask for another. The photos and the products are Fashion

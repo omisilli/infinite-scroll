@@ -235,6 +235,12 @@ function Shop({ mode, opened }: { mode: InfiniteScrollMode; opened: number }) {
                     <span aria-hidden="true">›</span>
                 )}
             </nav>
+            {/* The count: how far down the list the last page reaches — here
+                React knows it; from a server, each page draws its own. */}
+            <p className="count" data-pg-infinite-scroll-count aria-live="polite">
+                You&apos;ve seen {Math.min(to * PER_PAGE, CARDS.length)} of {CARDS.length}
+                <progress value={Math.min(to * PER_PAGE, CARDS.length)} max={CARDS.length} aria-hidden="true" />
+            </p>
             {to < PAGES && (
                 <a className="more" href={pageHref(to + 1)} data-pg-infinite-scroll-next>
                     Show more

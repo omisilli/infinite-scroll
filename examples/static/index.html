@@ -414,6 +414,35 @@
             html:has(.shot-view[open]) {
                 overflow: clip;
             }
+            /* "You've seen 24 of 30", and its bar — ASOS's "You've viewed". */
+            .count {
+                display: grid;
+                justify-items: center;
+                gap: 0.75rem;
+                margin-top: 2.5rem;
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+            .count progress {
+                width: min(100%, 14rem);
+                height: 2px;
+                border: 0;
+                appearance: none;
+                background: var(--line);
+            }
+            .count progress::-webkit-progress-bar {
+                background: var(--line);
+            }
+            .count progress::-webkit-progress-value {
+                background: var(--fg);
+                transition: inline-size 0.4s;
+            }
+            .count progress::-moz-progress-bar {
+                background: var(--fg);
+            }
+            .count + .more {
+                margin-top: 1.25rem;
+            }
             .end {
                 margin-top: 2rem;
                 text-align: center;
@@ -635,6 +664,7 @@
                     <a href="page-4.html">4</a>
                     <a href="page-2.html" aria-label="Next page">›</a>
                 </nav>
+                <p class="count" data-pg-infinite-scroll-count aria-live="polite">You've seen 8 of 30<progress value="8" max="30" aria-hidden="true"></progress></p>
                 <a class="more" href="page-2.html" data-pg-infinite-scroll-next>Show more</a>
                 <p class="end" data-pg-infinite-scroll-end>That's all 30.</p>
             </div>

@@ -475,6 +475,35 @@ const HEAD = (title, canonical) => `<!doctype html>
             html:has(.shot-view[open]) {
                 overflow: clip;
             }
+            /* "You've seen 24 of 30", and its bar — ASOS's "You've viewed". */
+            .count {
+                display: grid;
+                justify-items: center;
+                gap: 0.75rem;
+                margin-top: 2.5rem;
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+            .count progress {
+                width: min(100%, 14rem);
+                height: 2px;
+                border: 0;
+                appearance: none;
+                background: var(--line);
+            }
+            .count progress::-webkit-progress-bar {
+                background: var(--line);
+            }
+            .count progress::-webkit-progress-value {
+                background: var(--fg);
+                transition: inline-size 0.4s;
+            }
+            .count progress::-moz-progress-bar {
+                background: var(--fg);
+            }
+            .count + .more {
+                margin-top: 1.25rem;
+            }
             .end {
                 margin-top: 2rem;
                 text-align: center;
@@ -594,6 +623,11 @@ const SCHEME = `
             })();
         </script>`;
 
+// The count, as a server draws it on each page: how far down the list
+// this page reaches. The package swaps it for the next page's.
+const count = (seen) =>
+    `<p class="count" data-pg-infinite-scroll-count aria-live="polite">You've seen ${seen} of ${CARDS.length}<progress value="${seen}" max="${CARDS.length}" aria-hidden="true"></progress></p>`;
+
 const page = (n) => {
     const cards = CARDS.slice((n - 1) * PER_PAGE, n * PER_PAGE);
     const title = n === 1 ? "New in — infinite-scroll example" : `Page ${n} of New in — infinite-scroll example`;
@@ -684,6 +718,7 @@ const page = (n) => {
                 <nav class="pages" aria-label="Pages" data-pg-infinite-scroll-pages>
                     ${nav(n)}
                 </nav>
+                ${count(Math.min(n * PER_PAGE, CARDS.length))}
                 ${n < PAGES ? `<a class="more" href="${file(n + 1)}" data-pg-infinite-scroll-next>Show more</a>` : ""}
                 <p class="end" data-pg-infinite-scroll-end>That's all ${CARDS.length}.</p>
             </div>
