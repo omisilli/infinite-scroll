@@ -1,4 +1,4 @@
-export declare const VERSION = "1.0.0";
+export declare const VERSION = "1.1.0";
 export type InfiniteScrollMode = "button" | "auto" | "pages";
 export type InfiniteScrollDirection = "next" | "prev";
 export type InfiniteScrollRequest = {
