@@ -335,7 +335,7 @@
                 border-radius: 0.5rem;
             }
             /* Seen elsewhere: ASOS's "Load previous" — small, the words under it;
-               pressed, the large one. */
+               pressed, the large one in a new tab. */
             .elsewhere {
                 display: grid;
                 gap: 0.75rem;
@@ -362,57 +362,17 @@
                 background: var(--surface);
                 cursor: zoom-in;
             }
-            .shot img,
-            .shot-view img {
+            .shot img {
                 display: block;
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
-            }
-            .shot img {
                 transition: transform 0.4s;
             }
             @media (hover: hover) {
                 .shot:hover img {
                     transform: scale(1.12);
                 }
-            }
-            .shot-view {
-                width: min(94vw, 87.5rem);
-                max-width: none;
-                max-height: 94dvh;
-                padding: 0;
-                border: 0;
-                border-radius: 0.75rem;
-                overflow: hidden;
-                background: #000;
-                cursor: zoom-out;
-            }
-            .shot-view::backdrop {
-                background: rgb(0 0 0 / 0.8);
-            }
-            .shot-view .pg-imageGroup {
-                display: block;
-                aspect-ratio: 1400 / 813;
-                max-height: 94dvh;
-            }
-            .shot-view .close {
-                position: absolute;
-                top: 0.5rem;
-                right: 0.5rem;
-                width: 2.5rem;
-                height: 2.5rem;
-                border: 0;
-                border-radius: 999px;
-                font-size: 1.5rem;
-                line-height: 1;
-                color: #fff;
-                background: rgb(0 0 0 / 0.6);
-                cursor: pointer;
-            }
-            /* Open: the page behind doesn't scroll — Lenis is stopped too. */
-            html:has(.shot-view[open]) {
-                overflow: clip;
             }
             /* "You've seen 24 of 30", and its bar — ASOS's "You've viewed". */
             .count {

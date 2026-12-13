@@ -24,22 +24,18 @@ export function InfiniteScrollInit() {
 }
 
 /* With Lenis: told the new height after each page; a press on our bar
-   stops a glide — dragging sets the scroll itself; stopped while ASOS's
-   page is open large. */
+   stops a glide — dragging sets the scroll itself. */
 function LenisResize() {
     const lenis = useLenis();
     useEffect(() => {
         if (!lenis) return;
         const resize = () => lenis.resize();
         const stop = () => lenis.scrollTo(lenis.scroll, { immediate: true });
-        const shot = (e: Event) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start());
         const shop = document.getElementById("shop");
         const strip = document.querySelector("[data-pg-scrollbar]");
         shop?.addEventListener("pg-infinite-scroll:load", resize);
         strip?.addEventListener("pointerdown", stop);
-        addEventListener("pg-example:shot", shot);
         return () => {
-            removeEventListener("pg-example:shot", shot);
             shop?.removeEventListener("pg-infinite-scroll:load", resize);
             strip?.removeEventListener("pointerdown", stop);
         };
@@ -48,56 +44,36 @@ function LenisResize() {
 }
 
 /* "Show the ones before" seen on ASOS: small, the words under it; pressed,
-   the large one in a <dialog> — the page behind doesn't scroll, Lenis is
-   told (pg-example:shot). */
+   the large one in a new tab. */
 function SeenOnAsos() {
-    const view = useRef<HTMLDialogElement>(null);
-    const shot = useRef<HTMLButtonElement>(null);
-    const alt = "ASOS, dresses, page 3: a Load previous button above the products";
     return (
-        <>
-            <figure className="elsewhere">
-                <button
-                    ref={shot}
-                    type="button"
-                    className="pg-imageGroup shot"
-                    aria-label="See ASOS's page larger"
-                    onClick={() => {
-                        view.current?.showModal();
-                        dispatchEvent(new CustomEvent("pg-example:shot", { detail: true }));
-                    }}
-                >
-                    <img src="media/asos-load-previous.jpg" alt={alt} width={1400} height={813} loading="lazy" />
-                </button>
-                <figcaption>
-                    <strong>&quot;Show the ones before&quot; — seen on ASOS.</strong> A list opened past its first
-                    page — a shared link, a reload, back from a product — has a button for the pages before it.
-                    ASOS&apos;s dresses, opened at page 3:{" "}
-                    <a href="https://www.asos.com/women/dresses/cat/?cid=8799&page=3" target="_blank" rel="noopener">
-                        asos.com/women/dresses/cat/?cid=8799&amp;page=3
-                    </a>{" "}
-                    — &quot;Load previous&quot; above the products, &quot;Load more&quot; below, both real links to
-                    page 2 and page 4; the page&apos;s canonical is page 3 itself.
-                </figcaption>
-            </figure>
-            <dialog
-                ref={view}
-                className="shot-view"
-                aria-label="ASOS, dresses, page 3"
-                onClick={() => view.current?.close()}
-                onClose={() => {
-                    dispatchEvent(new CustomEvent("pg-example:shot", { detail: false }));
-                    shot.current?.focus();
-                }}
+        <figure className="elsewhere">
+            <a
+                className="pg-imageGroup shot"
+                href="media/asos-load-previous.jpg"
+                target="_blank"
+                rel="noopener"
+                aria-label="ASOS's page, large, in a new tab"
             >
-                <span className="pg-imageGroup">
-                    <img src="media/asos-load-previous.jpg" alt={alt} width={1400} height={813} />
-                </span>
-                <button type="button" className="close" aria-label="Close">
-                    ×
-                </button>
-            </dialog>
-        </>
+                <img
+                    src="media/asos-load-previous.jpg"
+                    alt="ASOS, dresses, page 3: a Load previous button above the products"
+                    width={1400}
+                    height={813}
+                    loading="lazy"
+                />
+            </a>
+            <figcaption>
+                <strong>&quot;Show the ones before&quot; — seen on ASOS.</strong> A list opened past its first page —
+                a shared link, a reload, back from a product — has a button for the pages before it. ASOS&apos;s
+                dresses, opened at page 3:{" "}
+                <a href="https://www.asos.com/women/dresses/cat/?cid=8799&page=3" target="_blank" rel="noopener">
+                    asos.com/women/dresses/cat/?cid=8799&amp;page=3
+                </a>{" "}
+                — &quot;Load previous&quot; above the products, &quot;Load more&quot; below, both real links to page
+                2 and page 4; the page&apos;s canonical is page 3 itself.
+            </figcaption>
+        </figure>
     );
 }
 

@@ -335,7 +335,7 @@
                 border-radius: 0.5rem;
             }
             /* Seen elsewhere: ASOS's "Load previous" — small, the words under it;
-               pressed, the large one. */
+               pressed, the large one in a new tab. */
             .elsewhere {
                 display: grid;
                 gap: 0.75rem;
@@ -362,57 +362,17 @@
                 background: var(--surface);
                 cursor: zoom-in;
             }
-            .shot img,
-            .shot-view img {
+            .shot img {
                 display: block;
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
-            }
-            .shot img {
                 transition: transform 0.4s;
             }
             @media (hover: hover) {
                 .shot:hover img {
                     transform: scale(1.12);
                 }
-            }
-            .shot-view {
-                width: min(94vw, 87.5rem);
-                max-width: none;
-                max-height: 94dvh;
-                padding: 0;
-                border: 0;
-                border-radius: 0.75rem;
-                overflow: hidden;
-                background: #000;
-                cursor: zoom-out;
-            }
-            .shot-view::backdrop {
-                background: rgb(0 0 0 / 0.8);
-            }
-            .shot-view .pg-imageGroup {
-                display: block;
-                aspect-ratio: 1400 / 813;
-                max-height: 94dvh;
-            }
-            .shot-view .close {
-                position: absolute;
-                top: 0.5rem;
-                right: 0.5rem;
-                width: 2.5rem;
-                height: 2.5rem;
-                border: 0;
-                border-radius: 999px;
-                font-size: 1.5rem;
-                line-height: 1;
-                color: #fff;
-                background: rgb(0 0 0 / 0.6);
-                cursor: pointer;
-            }
-            /* Open: the page behind doesn't scroll — Lenis is stopped too. */
-            html:has(.shot-view[open]) {
-                overflow: clip;
             }
             /* "You've seen 24 of 30", and its bar — ASOS's "You've viewed". */
             .count {
@@ -536,9 +496,9 @@
             <h2>New in</h2>
             <p>30 products, 8 a page. On a server: <code>?page=2</code>; here, a file a page.</p>
             <figure class="elsewhere">
-                <button type="button" class="pg-imageGroup shot" data-shot aria-label="See ASOS's page larger">
+                <a class="pg-imageGroup shot" href="media/asos-load-previous.jpg" target="_blank" rel="noopener" aria-label="ASOS's page, large, in a new tab">
                     <img src="media/asos-load-previous.jpg" alt="ASOS, dresses, page 3: a Load previous button above the products" width="1400" height="813" loading="lazy" />
-                </button>
+                </a>
                 <figcaption>
                     <strong>"Show the ones before" — seen on ASOS.</strong> A list opened past its first page — a
                     shared link, a reload, back from a product — has a button for the pages before it. ASOS's dresses,
@@ -548,12 +508,6 @@
                     the page's canonical is page 3 itself.
                 </figcaption>
             </figure>
-            <dialog class="shot-view" data-shot-view aria-label="ASOS, dresses, page 3">
-                <span class="pg-imageGroup">
-                    <img src="media/asos-load-previous.jpg" alt="ASOS, dresses, page 3: a Load previous button above the products" width="1400" height="813" />
-                </span>
-                <button type="button" class="close" aria-label="Close">×</button>
-            </dialog>
             <div id="shop" data-pg-infinite-scroll="button">
                 <script>
                     // The switch's choice, before the first paint.
@@ -762,18 +716,6 @@
             // Lenis: told the new height after each page.
             shop.addEventListener("pg-infinite-scroll:load", () => lenis?.resize());
 
-            // ASOS's page, large: pressed, it opens; a press anywhere, or Esc, closes.
-            const view = document.querySelector("[data-shot-view]");
-            const shot = document.querySelector("[data-shot]");
-            shot.addEventListener("click", () => {
-                view.showModal();
-                lenis?.stop();
-            });
-            view.addEventListener("click", () => view.close());
-            view.addEventListener("close", () => {
-                lenis?.start();
-                shot.focus();
-            });
 
             initInfiniteScroll();
         </script>
