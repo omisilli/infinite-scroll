@@ -1,0 +1,24 @@
+/*
+ * infinite-scroll — what the script needs from CSS. The list itself is the
+ * page's: a CSS grid, flex rows, or @plusguard/masonry.
+ */
+
+/* "button" and "auto": the numbered pages give way to the link — from the
+   first paint, the script not yet there. They stay in the HTML, for a
+   search engine; without the script the link is a link to the next page. */
+[data-pg-infinite-scroll]:not([data-pg-infinite-scroll="pages"]) [data-pg-infinite-scroll-pages] {
+    display: none !important;
+}
+
+/* "pages": the numbers only. */
+[data-pg-infinite-scroll="pages"] [data-pg-infinite-scroll-next],
+[data-pg-infinite-scroll="pages"] [data-pg-infinite-scroll-prev],
+[data-pg-infinite-scroll-next][hidden],
+[data-pg-infinite-scroll-prev][hidden] {
+    display: none !important;
+}
+
+/* The end: once there is no next page. */
+[data-pg-infinite-scroll]:not([data-pg-infinite-scroll-done]) [data-pg-infinite-scroll-end] {
+    display: none !important;
+}

@@ -1,0 +1,47 @@
+{
+    "name": "@plusguard/infinite-scroll",
+    "version": "1.0.0",
+    "description": "The next page of a list, brought into the page — on a button, as the scroll comes near, or the numbered pages as they are. Every page keeps its own address and its links in the HTML: search engines, shared links and reloads see the same pages. The address follows the page being read. Zero dependencies.",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./index.css": "./index.css"
+    },
+    "files": [
+        "dist",
+        "index.ts",
+        "index.css",
+        "README.md",
+        "LICENSE"
+    ],
+    "sideEffects": [
+        "*.css"
+    ],
+    "scripts": {
+        "build": "npx -p typescript tsc index.ts --outDir dist --declaration --target es2020 --module es2020 --lib dom,dom.iterable,es2020 --strict"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "license": "MIT",
+    "author": "PlusGuard",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/omisilli/infinite-scroll.git"
+    },
+    "keywords": [
+        "infinite-scroll",
+        "load-more",
+        "pagination",
+        "seo",
+        "e-commerce",
+        "catalogue",
+        "history",
+        "vanilla"
+    ]
+}

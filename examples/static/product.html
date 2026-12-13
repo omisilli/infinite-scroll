@@ -1,0 +1,525 @@
+<!doctype html>
+<!-- Written by pages.mjs — edit that, then: node pages.mjs. Open by
+     double-clicking — or better, from a local server: a page asks for the
+     next as a file, and file:// lets no page ask. The package loads from its
+     own address on jsDelivr, pinned to a release — @plusguard/scrollbar and
+     Lenis too, as the switches say. The photos and the
+     products are Fashion Nova's, used with their permission; the prices are
+     theirs of December 2026. media/asos-load-previous.jpg is a screenshot
+     of ASOS's dresses at page 3, December 2026: their "Load previous". -->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>A product — infinite-scroll example</title>
+        <link rel="canonical" href="product.html" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/infinite-scroll@1.0.0/index.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/index.css" />
+        <script>
+            // Light or dark before the first paint: the switch's choice — one for
+            // every example — or the system's.
+            (() => {
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem("pg-example-scheme") || "system";
+                } catch {}
+                const dark = choice === "dark" || (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+                document.documentElement.dataset.scheme = dark ? "dark" : "light";
+            })();
+        </script>
+        <style>
+            :root {
+                --bg: #f6f6f4;
+                --surface: #ffffff;
+                --fg: #18181b;
+                --muted: #6b6b72;
+                --line: #e4e4e0;
+                --sale: #d4002a;
+                color-scheme: light;
+            }
+            /* Dark: as the switch says — or the system, its default. */
+            :root[data-scheme="dark"] {
+                --bg: #111113;
+                --surface: #1b1b1f;
+                --fg: #ededef;
+                --muted: #9a9aa3;
+                --line: #2c2c31;
+                --sale: #ff5c7a;
+                color-scheme: dark;
+            }
+            * {
+                box-sizing: border-box;
+                margin: 0;
+            }
+            body {
+                font:
+                    16px/1.6 system-ui,
+                    -apple-system,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                color: var(--fg);
+                background: var(--bg);
+            }
+            a {
+                color: inherit;
+            }
+            code {
+                font:
+                    0.85em/1.4 ui-monospace,
+                    SFMono-Regular,
+                    Menlo,
+                    monospace;
+                padding: 0.15em 0.4em;
+                border-radius: 0.35em;
+                background: color-mix(in srgb, var(--fg) 8%, transparent);
+            }
+            header,
+            section,
+            footer {
+                max-width: 80rem;
+                margin: 0 auto;
+                padding: 3rem 1.25rem 0;
+            }
+            h1 {
+                font-size: 1.6rem;
+                margin-bottom: 0.5rem;
+            }
+            h2 {
+                font-size: 1.2rem;
+                margin-bottom: 0.35rem;
+            }
+            header > p,
+            section > p {
+                color: var(--muted);
+                margin-bottom: 1rem;
+                max-width: 46rem;
+            }
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+                align-items: center;
+                margin-bottom: 0.75rem;
+            }
+            .row > span {
+                font-size: 0.8125rem;
+                color: var(--muted);
+                min-width: 4.5rem;
+            }
+            .row button {
+                font: inherit;
+                font-size: 0.85rem;
+                padding: 0.35rem 0.8rem;
+                border: 1px solid var(--line);
+                border-radius: 0.6rem;
+                color: var(--fg);
+                background: var(--surface);
+                cursor: pointer;
+            }
+            .row [aria-pressed="true"] {
+                background: var(--fg);
+                color: var(--bg);
+                border-color: var(--fg);
+            }
+            .scheme {
+                display: inline-flex;
+                width: fit-content;
+                gap: 0.25rem;
+                margin-top: 0.5rem;
+                padding: 0.25rem;
+                border: 1px solid var(--line);
+                border-radius: 999px;
+            }
+            .scheme button {
+                padding: 0.35rem 0.8rem;
+                margin: 0;
+                border: 0;
+                border-radius: 999px;
+                font: inherit;
+                font-size: 0.8125rem;
+                line-height: 1.2;
+                color: var(--muted);
+                background: none;
+                cursor: pointer;
+            }
+            .scheme button[aria-pressed="true"] {
+                color: var(--bg);
+                background: var(--fg);
+            }
+
+            /* What a search engine sees: the address, the title, the pages. */
+            .seen {
+                display: grid;
+                gap: 0.5rem;
+                padding: 1rem 1.25rem;
+                border: 1px solid var(--line);
+                border-radius: 0.9rem;
+                background: var(--surface);
+                font-size: 0.875rem;
+            }
+            .seen dl {
+                display: grid;
+                grid-template-columns: max-content 1fr;
+                gap: 0.25rem 1rem;
+            }
+            .seen dt {
+                color: var(--muted);
+            }
+            .seen dd {
+                margin: 0;
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                overflow-wrap: anywhere;
+            }
+            .seen .files {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.35rem 0.9rem;
+            }
+            .seen label {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                color: var(--muted);
+                cursor: pointer;
+            }
+
+            /* The shop. */
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.5rem 0.75rem;
+                padding: 0;
+                list-style: none;
+            }
+            @media (min-width: 48rem) {
+                .grid {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 2rem 1rem;
+                }
+            }
+            @media (min-width: 64rem) {
+                .grid {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                }
+            }
+            .card a {
+                display: grid;
+                gap: 0.15rem;
+                text-decoration: none;
+            }
+            .card .photo {
+                position: relative;
+                display: block;
+                aspect-ratio: 2 / 3;
+                overflow: hidden;
+                border-radius: 0.5rem;
+                background: var(--line);
+                margin-bottom: 0.5rem;
+            }
+            .card .photo img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            .card .back {
+                opacity: 0;
+                transition: opacity 0.3s;
+            }
+            @media (hover: hover) {
+                .card a:hover .back {
+                    opacity: 1;
+                }
+            }
+            .card .name {
+                font-size: 0.875rem;
+                line-height: 1.35;
+            }
+            .card .colour {
+                font-size: 0.8125rem;
+                color: var(--muted);
+            }
+            .card .price {
+                font-size: 0.9375rem;
+                font-weight: 600;
+            }
+            .card .price:has(s) {
+                color: var(--sale);
+            }
+            .card s {
+                margin-left: 0.25rem;
+                font-weight: 400;
+                color: var(--muted);
+            }
+            /* Where each page begins: shown, to see the pages are still pages. */
+            .card[data-starts]::before {
+                content: attr(data-starts);
+                position: absolute;
+                z-index: 1;
+                margin: 0.5rem;
+                padding: 0.1rem 0.5rem;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                color: #fff;
+                background: rgb(0 0 0 / 0.7);
+                pointer-events: none;
+            }
+            .card {
+                position: relative;
+            }
+            .card[hidden] {
+                display: none;
+            }
+
+            .more {
+                display: block;
+                width: fit-content;
+                margin: 2rem auto 0;
+                padding: 0.75rem 2rem;
+                border: 1px solid var(--fg);
+                border-radius: 999px;
+                font-size: 0.9375rem;
+                text-decoration: none;
+            }
+            .more[data-pg-infinite-scroll-prev] {
+                margin: 0 auto 2rem;
+            }
+            @media (hover: hover) {
+                .more:hover {
+                    background: var(--fg);
+                    color: var(--bg);
+                }
+            }
+            .more[aria-busy="true"] {
+                opacity: 0.5;
+                pointer-events: none;
+            }
+            .more[aria-busy="true"]::after {
+                content: " …";
+            }
+            /* By itself: the link waits at the end, as "Loading". */
+            [data-pg-infinite-scroll="auto"] .more[data-pg-infinite-scroll-next] {
+                border-color: transparent;
+                color: var(--muted);
+            }
+            .pages {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.25rem;
+                margin-top: 2.5rem;
+            }
+            .pages > * {
+                display: grid;
+                place-items: center;
+                min-width: 2.5rem;
+                height: 2.5rem;
+                border-radius: 999px;
+                text-decoration: none;
+            }
+            .pages [aria-current="page"] {
+                border: 1px solid var(--fg);
+                font-weight: 600;
+            }
+            .pages span {
+                color: var(--muted);
+                opacity: 0.4;
+            }
+            /* "Show the numbered pages": put away for people, there in the HTML. */
+            [data-show-pages] [data-pg-infinite-scroll-pages] {
+                display: flex !important;
+                outline: 2px dashed var(--muted);
+                outline-offset: 0.5rem;
+                border-radius: 0.5rem;
+            }
+            /* Seen elsewhere: ASOS's "Load previous". */
+            .elsewhere {
+                display: grid;
+                gap: 1rem;
+                margin: 0 0 2.5rem;
+                padding: 1rem 1.25rem;
+                border: 1px solid var(--line);
+                border-radius: 0.9rem;
+                background: var(--surface);
+                font-size: 0.875rem;
+                color: var(--muted);
+            }
+            .elsewhere strong {
+                color: var(--fg);
+            }
+            .elsewhere a {
+                color: var(--fg);
+                overflow-wrap: anywhere;
+            }
+            .elsewhere .shot {
+                display: block;
+                max-width: 40rem;
+                aspect-ratio: 1400 / 813;
+                overflow: hidden;
+                border: 1px solid var(--line);
+                border-radius: 0.5rem;
+            }
+            .elsewhere .shot img {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            @media (min-width: 64rem) {
+                .elsewhere {
+                    grid-template-columns: 1fr 1.4fr;
+                    align-items: center;
+                }
+            }
+            .end {
+                margin-top: 2rem;
+                text-align: center;
+                color: var(--muted);
+            }
+            footer {
+                margin-top: 5rem;
+                padding-block: 2.5rem 4rem;
+                border-top: 1px solid var(--line);
+                color: var(--muted);
+                font-size: 0.875rem;
+            }
+            footer nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem 1.5rem;
+                margin-bottom: 0.75rem;
+                color: var(--fg);
+            }
+        </style>
+    </head>
+
+    <body>
+        <script>
+            (() => {
+                const read = (key) => {
+                    try {
+                        return localStorage.getItem(key) || "";
+                    } catch {
+                        return "";
+                    }
+                };
+                if (read("pg-infinite-scroll-example-bar") === "on") {
+                    document.body.insertAdjacentHTML(
+                        "afterbegin",
+                        '<div data-pg-scrollbar><div data-pg-scrollbar-grip><div data-pg-scrollbar-thumb></div></div></div>',
+                    );
+                }
+            })();
+        </script>
+        <header data-pg-scrollbar-gutter>
+            <p><a href="index.html" data-back>← Back to the list</a></p>
+        </header>
+        <section class="product" data-pg-scrollbar-gutter>
+            <div class="grid" data-photos></div>
+            <h1 data-name style="margin-top: 1.5rem"></h1>
+            <p data-colour></p>
+            <p class="price" data-price style="font-weight: 600"></p>
+            <p style="margin-top: 1rem; color: var(--muted); max-width: 40rem">
+                The product's own page, at its own address — this is what a search engine ranks, not the list. Go
+                back: the list opens at the card you came from, its address the page that card is on.
+            </p>
+            <div class="scheme" role="group" aria-label="Colour scheme">
+                <button type="button" data-scheme-choice="system">System</button>
+                <button type="button" data-scheme-choice="light">Light</button>
+                <button type="button" data-scheme-choice="dark">Dark</button>
+            </div>
+        </section>
+        <script>
+            const CARDS = [{"key":"trend-red","name":"The Original Trendsetter Velour Set","colour":"Red","price":"$20.00","was":"$39.99"},{"key":"lily-black","name":"Lily Fleece Lounge Pant","colour":"Black","price":"$10.00","was":"$19.99"},{"key":"onthego-aqua","name":"On The Go Fleece Pant Set","colour":"Aqua","price":"$49.99","was":""},{"key":"skull-pink","name":"Ed Hardy Flying Skull Pant Set","colour":"Pink","price":"$99.99","was":""},{"key":"jamie-wine","name":"Jamie Fleece Lounge Pant","colour":"Wine","price":"$10.00","was":"$19.99"},{"key":"dreams-white","name":"Ed Hardy Dreams Pant Set","colour":"White","price":"$99.99","was":""},{"key":"trend-black","name":"The Original Trendsetter Velour Set","colour":"Black","price":"$20.00","was":"$39.99"},{"key":"lily-pink","name":"Lily Fleece Lounge Pant","colour":"Pink","price":"$10.00","was":"$19.99"},{"key":"onthego-charcoal","name":"On The Go Fleece Pant Set","colour":"Charcoal","price":"$49.99","was":""},{"key":"skull-royal","name":"Ed Hardy Flying Skull Pant Set","colour":"Royal","price":"$99.99","was":""},{"key":"jamie-heather","name":"Jamie Fleece Lounge Pant","colour":"Heather Grey","price":"$10.00","was":"$19.99"},{"key":"dreams-black","name":"Ed Hardy Dreams Pant Set","colour":"Black","price":"$99.99","was":""},{"key":"trend-bubblegum","name":"The Original Trendsetter Velour Set","colour":"Bubblegum Pink","price":"$20.00","was":"$39.99"},{"key":"lily-hunter","name":"Lily Fleece Lounge Pant","colour":"Hunter","price":"$10.00","was":"$19.99"},{"key":"onthego-burgundy","name":"On The Go Fleece Pant Set","colour":"Burgundy","price":"$49.99","was":""},{"key":"jamie-black","name":"Jamie Fleece Lounge Pant","colour":"Black","price":"$10.00","was":"$19.99"},{"key":"trend-chartreuse","name":"The Original Trendsetter Velour Set","colour":"Chartreuse","price":"$20.00","was":"$39.99"},{"key":"lily-chocolate","name":"Lily Fleece Lounge Pant","colour":"Chocolate","price":"$10.00","was":"$19.99"},{"key":"onthego-blue","name":"On The Go Fleece Pant Set","colour":"Blue","price":"$49.99","was":""},{"key":"jamie-chocolate","name":"Jamie Fleece Lounge Pant","colour":"Chocolate","price":"$10.00","was":"$19.99"},{"key":"trend-blue","name":"The Original Trendsetter Velour Set","colour":"Blue","price":"$20.00","was":"$39.99"},{"key":"trend-mauve","name":"The Original Trendsetter Velour Set","colour":"Mauve","price":"$20.00","was":"$39.99"},{"key":"trend-burgundy","name":"The Original Trendsetter Velour Set","colour":"Burgundy","price":"$20.00","was":"$39.99"},{"key":"trend-yellow","name":"The Original Trendsetter Velour Set","colour":"Yellow","price":"$20.00","was":"$39.99"},{"key":"trend-charcoal","name":"The Original Trendsetter Velour Set","colour":"Charcoal","price":"$20.00","was":"$39.99"},{"key":"trend-olive","name":"The Original Trendsetter Velour Set","colour":"Olive","price":"$20.00","was":"$39.99"},{"key":"trend-chocolate","name":"The Original Trendsetter Velour Set","colour":"Chocolate","price":"$20.00","was":"$39.99"},{"key":"trend-heather","name":"The Original Trendsetter Velour Set","colour":"Heather Grey","price":"$20.00","was":"$39.99"},{"key":"trend-hunter","name":"The Original Trendsetter Velour Set","colour":"Hunter","price":"$20.00","was":"$39.99"},{"key":"trend-white","name":"The Original Trendsetter Velour Set","colour":"White","price":"$20.00","was":"$39.99"}];
+            const c = CARDS.find((x) => x.key === new URLSearchParams(location.search).get("id")) || CARDS[0];
+            document.title = `${c.name} — ${c.colour} — infinite-scroll example`;
+            document.querySelector("[data-name]").textContent = c.name;
+            document.querySelector("[data-colour]").textContent = c.colour;
+            document.querySelector("[data-price]").innerHTML = c.price + (c.was ? ` <s>${c.was}</s>` : "");
+            document.querySelector("[data-photos]").innerHTML = [1, 2]
+                .map((i) => `<span class="pg-imageGroup" style="display:block;aspect-ratio:2/3;border-radius:.5rem;overflow:hidden"><img src="media/${c.key}-${i}.jpg" alt="" width="600" height="900" style="width:100%;height:100%;object-fit:cover" /></span>`)
+                .join("");
+            // Back as the browser's back, when the list is where we came from.
+            const back = document.querySelector("[data-back]");
+            if (document.referrer && new URL(document.referrer).origin === location.origin) {
+                back.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    history.back();
+                });
+            }
+        </script>
+        <script type="module">
+            const read = (key) => {
+                try {
+                    return localStorage.getItem(key) || "";
+                } catch {
+                    return "";
+                }
+            };
+            const remember = (key, value) => {
+                try {
+                    localStorage.setItem(key, value);
+                } catch {}
+                location.reload();
+            };
+            const lenisOn = read("pg-infinite-scroll-example-lenis") === "on";
+            const barOn = read("pg-infinite-scroll-example-bar") === "on";
+            document.querySelectorAll("[data-lenis]").forEach((b) => {
+                b.setAttribute("aria-pressed", String((b.dataset.lenis === "on") === lenisOn));
+                b.addEventListener("click", () => remember("pg-infinite-scroll-example-lenis", b.dataset.lenis));
+            });
+            document.querySelectorAll("[data-bar]").forEach((b) => {
+                b.setAttribute("aria-pressed", String((b.dataset.bar === "on") === barOn));
+                b.addEventListener("click", () => remember("pg-infinite-scroll-example-bar", b.dataset.bar));
+            });
+            let lenis = null;
+            if (lenisOn) {
+                const { default: Lenis } = await import("https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs");
+                lenis = new Lenis({ autoRaf: true });
+            }
+            if (barOn) {
+                const { initScrollbar } = await import("https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4/dist/index.js");
+                initScrollbar();
+                // Dragging sets the scroll itself: a Lenis glide stops on the press.
+                document.querySelector("[data-pg-scrollbar]").addEventListener("pointerdown", () => lenis?.scrollTo(lenis.scroll, { immediate: true }));
+            }
+        </script>
+        <script>
+            // The colour-scheme switch: one choice for every example, kept in this
+            // browser — an example open in another tab follows it.
+            (() => {
+                const key = "pg-example-scheme";
+                const root = document.documentElement;
+                const system = matchMedia("(prefers-color-scheme: dark)");
+                const buttons = document.querySelectorAll("[data-scheme-choice]");
+                let choice = "system";
+                try {
+                    choice = localStorage.getItem(key) || "system";
+                } catch {}
+                const apply = () => {
+                    const dark = choice === "dark" || (choice === "system" && system.matches);
+                    root.dataset.scheme = dark ? "dark" : "light";
+                    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.schemeChoice === choice)));
+                };
+                buttons.forEach((b) =>
+                    b.addEventListener("click", () => {
+                        choice = b.dataset.schemeChoice;
+                        try {
+                            localStorage.setItem(key, choice);
+                        } catch {}
+                        apply();
+                    }),
+                );
+                system.addEventListener("change", apply);
+                addEventListener("storage", (e) => {
+                    if (e.key !== key) return;
+                    choice = e.newValue || "system";
+                    apply();
+                });
+                apply();
+            })();
+        </script>
+    </body>
+</html>
