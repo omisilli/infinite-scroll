@@ -395,44 +395,85 @@ const HEAD = (title, canonical) => `<!doctype html>
                 outline-offset: 0.5rem;
                 border-radius: 0.5rem;
             }
-            /* Seen elsewhere: ASOS's "Load previous". */
+            /* Seen elsewhere: ASOS's "Load previous" — small, the words under it;
+               pressed, the large one. */
             .elsewhere {
                 display: grid;
-                gap: 1rem;
+                gap: 0.75rem;
+                max-width: 36rem;
                 margin: 0 0 2.5rem;
-                padding: 1rem 1.25rem;
-                border: 1px solid var(--line);
-                border-radius: 0.9rem;
-                background: var(--surface);
                 font-size: 0.875rem;
                 color: var(--muted);
             }
-            .elsewhere strong {
+            .elsewhere strong,
+            .elsewhere a {
                 color: var(--fg);
             }
             .elsewhere a {
-                color: var(--fg);
                 overflow-wrap: anywhere;
             }
-            .elsewhere .shot {
+            .shot {
                 display: block;
-                max-width: 40rem;
+                width: min(100%, 18rem);
                 aspect-ratio: 1400 / 813;
+                padding: 0;
                 overflow: hidden;
                 border: 1px solid var(--line);
                 border-radius: 0.5rem;
+                background: var(--surface);
+                cursor: zoom-in;
             }
-            .elsewhere .shot img {
+            .shot img,
+            .shot-view img {
                 display: block;
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
             }
-            @media (min-width: 64rem) {
-                .elsewhere {
-                    grid-template-columns: 1fr 1.4fr;
-                    align-items: center;
+            .shot img {
+                transition: transform 0.4s;
+            }
+            @media (hover: hover) {
+                .shot:hover img {
+                    transform: scale(1.12);
                 }
+            }
+            .shot-view {
+                width: min(94vw, 87.5rem);
+                max-width: none;
+                max-height: 94dvh;
+                padding: 0;
+                border: 0;
+                border-radius: 0.75rem;
+                overflow: hidden;
+                background: #000;
+                cursor: zoom-out;
+            }
+            .shot-view::backdrop {
+                background: rgb(0 0 0 / 0.8);
+            }
+            .shot-view .pg-imageGroup {
+                display: block;
+                aspect-ratio: 1400 / 813;
+                max-height: 94dvh;
+            }
+            .shot-view .close {
+                position: absolute;
+                top: 0.5rem;
+                right: 0.5rem;
+                width: 2.5rem;
+                height: 2.5rem;
+                border: 0;
+                border-radius: 999px;
+                font-size: 1.5rem;
+                line-height: 1;
+                color: #fff;
+                background: rgb(0 0 0 / 0.6);
+                cursor: pointer;
+            }
+            /* Open: the page behind doesn't scroll — Lenis is stopped too. */
+            html:has(.shot-view[open]) {
+                overflow: clip;
             }
             .end {
                 margin-top: 2rem;
@@ -608,6 +649,9 @@ const page = (n) => {
             <h2>New in</h2>
             <p>${CARDS.length} products, ${PER_PAGE} a page. On a server: <code>?page=2</code>; here, a file a page.</p>
             <figure class="elsewhere">
+                <button type="button" class="pg-imageGroup shot" data-shot aria-label="See ASOS's page larger">
+                    <img src="media/asos-load-previous.jpg" alt="ASOS, dresses, page 3: a Load previous button above the products" width="1400" height="813" loading="lazy" />
+                </button>
                 <figcaption>
                     <strong>"Show the ones before" — seen on ASOS.</strong> A list opened past its first page — a
                     shared link, a reload, back from a product — has a button for the pages before it. ASOS's dresses,
@@ -616,10 +660,13 @@ const page = (n) => {
                     — "Load previous" above the products, "Load more" below, both real links to page 2 and page 4;
                     the page's canonical is page 3 itself.
                 </figcaption>
-                <span class="pg-imageGroup shot">
-                    <img src="media/asos-load-previous.jpg" alt="ASOS, dresses, page 3: a Load previous button above the products" width="1400" height="813" loading="lazy" />
-                </span>
             </figure>
+            <dialog class="shot-view" data-shot-view aria-label="ASOS, dresses, page 3">
+                <span class="pg-imageGroup">
+                    <img src="media/asos-load-previous.jpg" alt="ASOS, dresses, page 3: a Load previous button above the products" width="1400" height="813" />
+                </span>
+                <button type="button" class="close" aria-label="Close">×</button>
+            </dialog>
             <div id="shop" data-pg-infinite-scroll="button">
                 <script>
                     // The switch's choice, before the first paint.
@@ -699,6 +746,19 @@ const page = (n) => {
 ${SCROLL}
             // Lenis: told the new height after each page.
             shop.addEventListener("pg-infinite-scroll:load", () => lenis?.resize());
+
+            // ASOS's page, large: pressed, it opens; a press anywhere, or Esc, closes.
+            const view = document.querySelector("[data-shot-view]");
+            const shot = document.querySelector("[data-shot]");
+            shot.addEventListener("click", () => {
+                view.showModal();
+                lenis?.stop();
+            });
+            view.addEventListener("click", () => view.close());
+            view.addEventListener("close", () => {
+                lenis?.start();
+                shot.focus();
+            });
 
             initInfiniteScroll();
         </script>${SCHEME}
