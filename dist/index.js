@@ -74,7 +74,7 @@
  * initInfiniteScroll() once — lists rendered later answer too; it returns
  * a function that stops it all.
  */
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 const ROOT = "data-pg-infinite-scroll";
 const LIST = "data-pg-infinite-scroll-list";
 const NEXT = "data-pg-infinite-scroll-next";

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 
 const PER_PAGE = 8;
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const CDN = `https://cdn.jsdelivr.net/npm/@plusguard/infinite-scroll@${VERSION}`;
 const BAR = "https://cdn.jsdelivr.net/npm/@plusguard/scrollbar@1.1.4";
 

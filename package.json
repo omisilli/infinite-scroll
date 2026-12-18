@@ -1,6 +1,6 @@
 {
     "name": "@plusguard/infinite-scroll",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "The next page of a list, brought into the page — on a button, as the scroll comes near, or the numbered pages as they are. Every page keeps its own address and its links in the HTML: search engines, shared links and reloads see the same pages. The address follows the page being read. Zero dependencies.",
     "type": "module",
     "main": "./dist/index.js",
